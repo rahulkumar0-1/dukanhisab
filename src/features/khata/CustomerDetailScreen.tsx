@@ -42,7 +42,7 @@ export default function CustomerDetailScreen({ route, navigation }: NativeStackS
   return (
     <Screen>
       <Small>{t('balance')}</Small>
-      <Text style={{ fontSize: 34, fontWeight: '800', color: bal.balance > 0 ? C.red : C.leaf }}>{inr(bal.balance)}</Text>
+      <Text style={{ fontSize: 34, fontWeight: '800', color: bal.balance > 0 ? C.danger : C.success }}>{inr(bal.balance)}</Text>
       {bal.balance > 0 && <Small style={{ marginBottom: 10 }}>{t('daysPending', { n: bal.oldestDays })}</Small>}
       <View style={{ flexDirection: 'row', gap: 8, marginVertical: 10, flexWrap: 'wrap' }}>
         <Btn small title={t('giveUdhar')} onPress={() => setMode('credit')} />
@@ -78,7 +78,7 @@ export default function CustomerDetailScreen({ route, navigation }: NativeStackS
           left={e.type === 'credit' ? t('udhar') : t('receivePayment')}
           sub={`${fmtDate(e.date)}${e.note ? ' · ' + e.note : ''}`}
           right={(e.type === 'credit' ? '+' : '−') + inr(e.amount)}
-          rightColor={e.type === 'credit' ? C.red : C.leaf}
+          rightColor={e.type === 'credit' ? C.danger : C.success}
         />
       ))}
 

@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { Text, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import { StatusBar } from 'expo-status-bar';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RootStackParamList } from '../../application/navigation/routes';
@@ -12,11 +13,11 @@ export default function ScannerScreen({ navigation }: NativeStackScreenProps<Roo
   const done = useRef(false);
   const insets = useSafeAreaInsets();
 
-  if (!perm) return <View style={{ flex: 1, backgroundColor: '#000' }} />;
+  if (!perm) return <View style={{ flex: 1, backgroundColor: C.cameraBackground }} />;
 
   if (!perm.granted)
     return (
-      <View style={{ flex: 1, justifyContent: 'center', padding: 24, gap: 12, backgroundColor: C.bg }}>
+      <View style={{ flex: 1, justifyContent: 'center', padding: 24, gap: 12, backgroundColor: C.background }}>
         <Text style={{ fontSize: 17, textAlign: 'center' }}>Munim needs the camera to scan barcodes.</Text>
         <Btn title="Allow camera" onPress={request} />
         <Btn title="Back" kind="ghost" onPress={() => navigation.goBack()} />
@@ -24,7 +25,8 @@ export default function ScannerScreen({ navigation }: NativeStackScreenProps<Roo
     );
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#000' }}>
+    <View style={{ flex: 1, backgroundColor: C.cameraBackground }}>
+      <StatusBar style="light" />
       <CameraView
         style={{ flex: 1 }}
         facing="back"
@@ -37,9 +39,9 @@ export default function ScannerScreen({ navigation }: NativeStackScreenProps<Roo
           setTimeout(() => deliverScan(data), 250);
         }}
       />
-      <View pointerEvents="none" style={{ position: 'absolute', top: '35%', left: '12%', right: '12%', height: 140, borderWidth: 3, borderColor: C.tur, borderRadius: 16 }} />
+      <View pointerEvents="none" style={{ position: 'absolute', top: '35%', left: '12%', right: '12%', height: 140, borderWidth: 3, borderColor: C.onBrandMuted, borderRadius: 16 }} />
       <View style={{ position: 'absolute', left: 16, right: 16, bottom: insets.bottom + 16 }}>
-        <Text style={{ color: '#fff', textAlign: 'center', marginBottom: 10, fontSize: 15 }}>Point at the barcode on the pack</Text>
+        <Text style={{ color: C.onBrand, textAlign: 'center', marginBottom: 10, fontSize: 15 }}>Point at the barcode on the pack</Text>
         <Btn title="Cancel" kind="ghost" onPress={() => navigation.goBack()} />
       </View>
     </View>

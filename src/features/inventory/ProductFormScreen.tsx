@@ -3,7 +3,7 @@ import { Alert, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useStore, useT } from '../../data/store';
 import { RootStackParamList } from '../../application/navigation/routes';
-import { Btn, Card, Field, Pill, Pills, Row, Screen, Small, Title } from '../../shared/ui/components';
+import { Btn, C, Card, Field, Pill, Pills, Row, Screen, Small, Title } from '../../shared/ui/components';
 import { fmtDate, inr, isYMD, num, uid } from '../../shared/format';
 import { supplierPrices } from '../../domain/analytics';
 import { onNextScan } from '../scanning/scanBus';
@@ -136,7 +136,7 @@ export default function ProductFormScreen({ route, navigation }: NativeStackScre
         <Card>
           <Title>{t('priceList')}</Title>
           {prices.map((p, i) => (
-            <Row key={p.supplier.id} left={p.supplier.name} sub={fmtDate(p.date)} right={inr(p.cost)} rightColor={i === 0 && prices.length > 1 ? '#1d7a4b' : undefined} />
+            <Row key={p.supplier.id} left={p.supplier.name} sub={fmtDate(p.date)} right={inr(p.cost)} rightColor={i === 0 && prices.length > 1 ? C.success : undefined} />
           ))}
         </Card>
       )}

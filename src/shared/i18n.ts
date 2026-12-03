@@ -2,6 +2,19 @@ import { Lang } from '../domain/types';
 
 /** Shop words, not accounting words. Hindi falls back to English for any missing key. */
 const en = {
+  billItems: 'Bill items', payment: 'Payment', shopDetails: 'Shop details', shopData: 'Shop data',
+  manageShops: 'Manage shops', addShop: 'Add shop', activeShop: 'Active',
+  shopsLoadFailed: 'Could not open your shops.',
+  shopUnavailable: 'Shop unavailable',
+  shopSwitchFailed: 'Could not switch shops. Try again.',
+  shopCreateFailed: 'Could not create the shop. Try again.',
+  account: 'Account', email: 'Email', password: 'Password',
+  signIn: 'Sign in', signingIn: 'Signing in…', signOut: 'Sign out', signingOut: 'Signing out…',
+  invalidCredentials: 'Check your email and password.',
+  signInFailed: 'Could not save the session. Try signing in again.',
+  signOutFailed: 'Could not sign out. Try again.',
+  sessionLoadFailed: 'Could not open the saved session.',
+  demoCredentials: 'Demo account\nEmail: {email}\nPassword: {password}',
   retry: 'Retry',
   shopLoadFailed: 'Could not open the saved shop data.',
   shopSaveFailed: 'Could not save shop changes. Tap to retry.',
@@ -65,6 +78,19 @@ const en = {
 export type TKey = keyof typeof en;
 
 const hi: Partial<Record<TKey, string>> = {
+  billItems: 'बिल का सामान', payment: 'भुगतान', shopDetails: 'दुकान की जानकारी', shopData: 'दुकान का डेटा',
+  manageShops: 'दुकानें प्रबंधित करें', addShop: 'दुकान जोड़ें', activeShop: 'चालू',
+  shopsLoadFailed: 'आपकी दुकानें नहीं खुल सकीं।',
+  shopUnavailable: 'दुकान उपलब्ध नहीं है',
+  shopSwitchFailed: 'दुकान बदली नहीं जा सकी। फिर कोशिश करें।',
+  shopCreateFailed: 'दुकान नहीं बन सकी। फिर कोशिश करें।',
+  account: 'खाता', email: 'ईमेल', password: 'पासवर्ड',
+  signIn: 'साइन इन करें', signingIn: 'साइन इन हो रहा है…', signOut: 'साइन आउट करें', signingOut: 'साइन आउट हो रहा है…',
+  invalidCredentials: 'अपना ईमेल और पासवर्ड जाँचें।',
+  signInFailed: 'सेशन सेव नहीं हो सका। फिर से साइन इन करें।',
+  signOutFailed: 'साइन आउट नहीं हो सका। फिर कोशिश करें।',
+  sessionLoadFailed: 'सेव किया हुआ सेशन नहीं खुल सका।',
+  demoCredentials: 'डेमो खाता\nईमेल: {email}\nपासवर्ड: {password}',
   retry: 'फिर कोशिश करें',
   shopLoadFailed: 'दुकान का सेव किया हुआ डेटा नहीं खुल सका।',
   shopSaveFailed: 'दुकान के बदलाव सेव नहीं हो सके। फिर कोशिश करने के लिए यहाँ दबाएँ।',

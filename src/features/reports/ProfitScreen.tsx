@@ -51,14 +51,14 @@ export default function ProfitScreen() {
     <Screen>
       <Pills>
         {(['todayP', 'week', 'month'] as Period[]).map((p) => (
-          <Pill key={p} label={t(p)} on={period === p} color={C.red} onPress={() => setPeriod(p)} />
+          <Pill key={p} label={t(p)} on={period === p} onPress={() => setPeriod(p)} />
         ))}
       </Pills>
       <KPIGrid>
         <KPI value={inrShort(d.cur.sales)} label={`${t('sales')}${d.prev.sales ? `, ${change >= 0 ? '+' : ''}${change.toFixed(0)}%` : ''}`} />
         <KPI value={inrShort(d.cur.gross)} label={t('grossMargin')} />
         <KPI value={inrShort(d.cur.expenses)} label={t('expenses')} />
-        <KPI value={inrShort(d.cur.profit)} label={t('estProfit')} color={d.cur.profit >= 0 ? C.leaf : C.red} />
+        <KPI value={inrShort(d.cur.profit)} label={t('estProfit')} color={d.cur.profit >= 0 ? C.success : C.danger} />
       </KPIGrid>
       <Small style={{ marginTop: -4, marginBottom: 12 }}>
         Profit = sales − cost of goods sold − expenses. {d.cur.count} bills, GST collected {inr(d.cur.gst)}.
@@ -68,13 +68,13 @@ export default function ProfitScreen() {
         <Card>
           <Title>{t('bestMargin')}</Title>
           {best.map((m) => (
-            <Row key={m.name} left={m.name} sub={`${inr(m.sales)} sold · ${inr(m.gross)} earned`} right={m.margin.toFixed(0) + '%'} rightColor={C.leaf} />
+            <Row key={m.name} left={m.name} sub={`${inr(m.sales)} sold · ${inr(m.gross)} earned`} right={m.margin.toFixed(0) + '%'} rightColor={C.success} />
           ))}
           {worst.length > 0 && (
             <>
               <Title>{t('lowMargin')}</Title>
               {worst.map((m) => (
-                <Row key={m.name} left={m.name} sub={`${inr(m.sales)} sold`} right={m.margin.toFixed(0) + '%'} rightColor={C.amber} />
+                <Row key={m.name} left={m.name} sub={`${inr(m.sales)} sold`} right={m.margin.toFixed(0) + '%'} rightColor={C.warning} />
               ))}
             </>
           )}
@@ -83,13 +83,13 @@ export default function ProfitScreen() {
 
       <Card>
         <Title>{t('cashFlowT')}</Title>
-        <Row left={t('cashIn')} right={'+' + inr(d.cf.salesIn)} rightColor={C.leaf} />
-        <Row left={t('udharIn')} right={'+' + inr(d.cf.udharIn)} rightColor={C.leaf} />
-        <Row left={t('supplierOut')} right={'−' + inr(d.cf.supplierOut)} rightColor={C.red} />
-        <Row left={t('expenseOut')} right={'−' + inr(d.cf.expenseOut)} rightColor={C.red} />
+        <Row left={t('cashIn')} right={'+' + inr(d.cf.salesIn)} rightColor={C.success} />
+        <Row left={t('udharIn')} right={'+' + inr(d.cf.udharIn)} rightColor={C.success} />
+        <Row left={t('supplierOut')} right={'−' + inr(d.cf.supplierOut)} rightColor={C.danger} />
+        <Row left={t('expenseOut')} right={'−' + inr(d.cf.expenseOut)} rightColor={C.danger} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingTop: 10 }}>
           <Text style={{ fontSize: 18, fontWeight: '800' }}>{t('netCash')}</Text>
-          <Text style={{ fontSize: 18, fontWeight: '800', color: d.cf.net >= 0 ? C.leaf : C.red }}>{inr(d.cf.net)}</Text>
+          <Text style={{ fontSize: 18, fontWeight: '800', color: d.cf.net >= 0 ? C.success : C.danger }}>{inr(d.cf.net)}</Text>
         </View>
         <View style={{ marginTop: 10 }}>
           <Notice tone="y">
@@ -109,7 +109,7 @@ export default function ProfitScreen() {
                   {inr(v)} · {((v / d.cur.sales) * 100).toFixed(0)}%
                 </Text>
               </View>
-              <Meter pct={(v / d.cur.sales) * 100} color={m === 'udhar' ? C.red : C.leaf} />
+              <Meter pct={(v / d.cur.sales) * 100} color={m === 'udhar' ? C.warning : C.primary} />
             </View>
           ))}
         </Card>

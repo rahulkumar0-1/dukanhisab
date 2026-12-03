@@ -1,16 +1,41 @@
 import React, { useState } from 'react';
 import { Alert, Share, View } from 'react-native';
-import { useStore, useT } from '../../data/store';
-import { Btn, C, Card, Field, Pill, Pills, Screen, Small, Title } from '../../shared/ui/components';
+import { usePersistenceStatus, useStore, useT } from '../../data/store';
+import { Btn, Card, Field, Notice, Pill, Pills, Screen, Small, Title } from '../../shared/ui/components';
 import { makeFreshState, makeSampleState } from '../../data/seed';
+import { useAuth } from '../auth/AuthProvider';
+import { ShopManager } from '../shops/ShopManager';
 
 export default function SettingsScreen() {
   const { state, dispatch } = useStore();
   const t = useT();
+  const { flush } = usePersistenceStatus();
+  const { session, busy, signOut } = useAuth();
   const s = state.settings;
   const [shopName, setShopName] = useState(s.shopName);
   const [ownerPhone, setOwnerPhone] = useState(s.ownerPhone);
   const [gstin, setGstin] = useState(s.gstin);
+  const [logoutError, setLogoutError] = useState<'shopSaveFailed' | 'signOutFailed' | null>(null);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  async function logout() {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    setLogoutError(null);
+    try {
+      try {
+        await flush();
+      } catch {
+        setLogoutError('shopSaveFailed');
+        return;
+      }
+      await signOut();
+    } catch {
+      setLogoutError('signOutFailed');
+    } finally {
+      setLoggingOut(false);
+    }
+  }
 
   const save = () => dispatch({ type: 'updateSettings', patch: { shopName: shopName.trim() || s.shopName, ownerPhone: ownerPhone.trim(), gstin: gstin.trim().toUpperCase() } });
 
@@ -22,27 +47,40 @@ export default function SettingsScreen() {
 
   return (
     <Screen>
-      <Title>{t('language')}</Title>
-      <Pills>
-        <Pill label="English" on={s.lang === 'en'} color={C.red} onPress={() => dispatch({ type: 'updateSettings', patch: { lang: 'en' } })} />
-        <Pill label="हिन्दी" on={s.lang === 'hi'} color={C.red} onPress={() => dispatch({ type: 'updateSettings', patch: { lang: 'hi' } })} />
-      </Pills>
-
       <Card>
+        <Title>{t('shopDetails')}</Title>
         <Field label={t('shopName')} value={shopName} onChangeText={setShopName} onBlur={save} />
         <Field label={t('ownerPhone')} value={ownerPhone} onChangeText={setOwnerPhone} onBlur={save} keyboardType="phone-pad" />
         <Field label={t('gstin')} value={gstin} onChangeText={setGstin} onBlur={save} autoCapitalize="characters" />
-        <Btn title={t('save')} kind="green" onPress={save} />
+        <View style={{ gap: 8 }}>
+          <Btn title={t('save')} onPress={save} />
+          <ShopManager />
+        </View>
       </Card>
 
-      <View style={{ gap: 10 }}>
+      <Card>
+        <Title>{t('language')}</Title>
+        <Pills>
+          <Pill label="English" on={s.lang === 'en'} onPress={() => dispatch({ type: 'updateSettings', patch: { lang: 'en' } })} />
+          <Pill label="हिन्दी" on={s.lang === 'hi'} onPress={() => dispatch({ type: 'updateSettings', patch: { lang: 'hi' } })} />
+        </Pills>
+      </Card>
+
+      <Card style={{ gap: 8 }}>
+        <Title>{t('shopData')}</Title>
         <Btn kind="ghost" title={t('exportData')} onPress={() => Share.share({ title: 'Munim data', message: JSON.stringify(state) })} />
         <Btn kind="ghost" title={t('startFresh')} onPress={() => confirm(() => dispatch({ type: 'replace', state: makeFreshState(state) }))} />
-        <Btn kind="danger" title={t('loadSample')} onPress={() => confirm(() => dispatch({ type: 'replace', state: { ...makeSampleState(), settings: { ...makeSampleState().settings, lang: s.lang } } }))} />
-      </View>
-      <Small style={{ marginTop: 16 }}>
-        Your shop's data stays on this phone. Nothing is uploaded or shared unless you send it yourself. Use "Export all data" to keep a backup.
-      </Small>
+        <Btn kind="danger" title={t('loadSample')} onPress={() => confirm(() => {
+          const sample = makeSampleState();
+          dispatch({ type: 'replace', state: { ...sample, settings: { ...s, nextBillNo: sample.settings.nextBillNo } } });
+        })} />
+      </Card>
+      <Card style={{ gap: 8 }}>
+        <Title>{t('account')}</Title>
+        <Small>{session?.email}</Small>
+        {logoutError && <Notice tone="r">{t(logoutError)}</Notice>}
+        <Btn kind="ghost" title={t(loggingOut || busy ? 'signingOut' : 'signOut')} disabled={loggingOut || busy} onPress={logout} />
+      </Card>
     </Screen>
   );
 }

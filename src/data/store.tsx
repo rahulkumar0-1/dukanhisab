@@ -2,9 +2,9 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import type { AppState, Lang } from '../domain/types';
 import { uid } from '../shared/format';
 import { translate, type TKey } from '../shared/i18n';
-import { loadState, saveState } from './persistence';
+import { mockShopApi } from './api/mockShopApi';
 import { reduceState, type StoreAction } from './reducer';
-import { makeSampleState } from './seed';
+import { makeEmptyShop } from './seed';
 
 type WithoutEntryId<T> = T extends { entryId: string } ? Omit<T, 'entryId'> : T;
 export type Action = WithoutEntryId<StoreAction>;
@@ -19,14 +19,19 @@ interface PersistenceStatus {
   saveFailed: boolean;
   retryLoad: () => void;
   retrySave: () => void;
+  flush: () => Promise<void>;
 }
 
 const StoreContext = createContext<StoreValue | null>(null);
 const PersistenceContext = createContext<PersistenceStatus | null>(null);
 const LanguageContext = createContext<Lang>('en');
 
-export function StoreProvider({ children }: { children: React.ReactNode }) {
-  const [state, applyAction] = useReducer(reduceState, undefined, makeSampleState);
+export function StoreProvider({ email, shopId, children }: {
+  email: string;
+  shopId: string;
+  children: React.ReactNode;
+}) {
+  const [state, applyAction] = useReducer(reduceState, undefined, () => makeEmptyShop('', 'en'));
   const [loadStatus, setLoadStatus] = useState<PersistenceStatus['loadStatus']>('loading');
   const [saveFailed, setSaveFailed] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
@@ -54,21 +59,21 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let current = true;
-    loadState().then((saved) => {
+    mockShopApi.getShop(email, shopId).then((saved) => {
       if (!current) return;
       lastSaved.current = saved;
-      if (saved) applyAction({ type: 'replace', state: saved });
+      applyAction({ type: 'replace', state: saved });
       setLoadStatus('ready');
     }).catch(() => {
       if (current) setLoadStatus('error');
     });
     return () => { current = false; };
-  }, [loadAttempt]);
+  }, [email, shopId, loadAttempt]);
 
   useEffect(() => {
     if (loadStatus !== 'ready' || state === lastSaved.current) return;
     let current = true;
-    saveState(state).then(() => {
+    mockShopApi.putShop(email, shopId, state).then(() => {
       if (!current) return;
       lastSaved.current = state;
       setSaveFailed(false);
@@ -76,10 +81,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (current) setSaveFailed(true);
     });
     return () => { current = false; };
-  }, [state, loadStatus, saveAttempt]);
+  }, [email, shopId, state, loadStatus, saveAttempt]);
+
+  const flush = useCallback(async () => {
+    if (loadStatus !== 'ready' || state === lastSaved.current) return;
+    await mockShopApi.putShop(email, shopId, state);
+    lastSaved.current = state;
+    setSaveFailed(false);
+  }, [email, shopId, state, loadStatus]);
 
   const value = useMemo(() => ({ state, dispatch }), [state, dispatch]);
-  const status = useMemo(() => ({ loadStatus, saveFailed, retryLoad, retrySave }), [loadStatus, saveFailed, retryLoad, retrySave]);
+  const status = useMemo(
+    () => ({ loadStatus, saveFailed, retryLoad, retrySave, flush }),
+    [loadStatus, saveFailed, retryLoad, retrySave, flush],
+  );
   return (
     <PersistenceContext.Provider value={status}>
       <LanguageContext.Provider value={state.settings.lang}>

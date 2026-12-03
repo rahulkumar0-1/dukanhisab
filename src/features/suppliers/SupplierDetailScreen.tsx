@@ -56,7 +56,7 @@ export default function SupplierDetailScreen({ route, navigation }: NativeStackS
   return (
     <Screen>
       <Small>{t('payable')}</Small>
-      <Text style={{ fontSize: 34, fontWeight: '800', color: due?.overdue ? C.red : C.ink }}>{inr(due?.due ?? 0)}</Text>
+      <Text style={{ fontSize: 34, fontWeight: '800', color: due?.overdue ? C.danger : C.text }}>{inr(due?.due ?? 0)}</Text>
       {due?.nextDueDate && due.due > 0 ? <Small>{t('nextDue', { date: fmtDate(due.nextDueDate) })}</Small> : null}
       <View style={{ flexDirection: 'row', gap: 8, marginVertical: 12, flexWrap: 'wrap' }}>
         <Btn small title={t('purchase')} onPress={() => navigation.navigate('PurchaseForm', { supplierId: id })} />
@@ -92,7 +92,7 @@ export default function SupplierDetailScreen({ route, navigation }: NativeStackS
               left={p.name}
               sub={best && best.supplier.id !== id && best.cost < mine!.cost ? `${best.supplier.name}: ${inr(best.cost)}` : undefined}
               right={inr(mine!.cost)}
-              rightColor={best && best.supplier.id !== id && best.cost < mine!.cost ? C.red : C.leaf}
+              rightColor={best && best.supplier.id !== id && best.cost < mine!.cost ? C.danger : C.success}
             />
           ))}
         </>

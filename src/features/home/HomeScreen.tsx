@@ -1,8 +1,9 @@
 import React, { useMemo } from 'react';
-import { Alert, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 import { useStore, useT } from '../../data/store';
 import { useNav } from '../../application/navigation/routes';
 import { B, Btn, C, KPI, KPIGrid, Notice, Screen, Small, Title } from '../../shared/ui/components';
+import { type } from '../../shared/ui/theme';
 import { DAY, daysAgo, fmtDate, inr, inrShort, startOfDay, daysUntil } from '../../shared/format';
 import { cheaperSupplierHints, customerBalances, isExpiringSoon, profitFor, stockInsights, supplierDues } from '../../domain/analytics';
 import { briefingMessage, openWhatsApp } from '../../integrations/whatsapp';
@@ -45,12 +46,16 @@ export default function HomeScreen() {
 
   return (
     <Screen>
-      <Text style={{ fontSize: 15, color: C.mut, marginBottom: 10 }}>
-        {state.settings.shopName} · {fmtDate(Date.now())}
-      </Text>
+      <View style={styles.overview}>
+        <View style={styles.shop}>
+          <Small color={C.onBrandMuted}>{fmtDate(Date.now())}</Small>
+          <Text accessibilityRole="header" style={styles.shopName}>{state.settings.shopName}</Text>
+        </View>
+        <Btn kind="ghost" title={t('newBill')} onPress={() => nav.navigate('Tabs', { screen: 'Bill' })} />
+      </View>
       <KPIGrid>
         <KPI value={inr(d.p.sales)} label={t('salesBills', { n: d.p.count })} />
-        <KPI value={inr(d.p.profit)} label={t('estProfit')} color={d.p.profit >= 0 ? C.leaf : C.red} />
+        <KPI value={inr(d.p.profit)} label={t('estProfit')} color={d.p.profit >= 0 ? C.success : C.danger} />
         <KPI value={inrShort(d.owed.reduce((x, c) => x + c.balance, 0))} label={t('udharDue')} />
         <KPI value={inr(d.p.byMode.upi)} label={t('upiToday')} />
       </KPIGrid>
@@ -90,11 +95,23 @@ export default function HomeScreen() {
       ))}
       {nothing && <Notice tone="g">{t('allClear')}</Notice>}
 
-      <View style={{ gap: 10, marginTop: 10 }}>
-        <Btn title={t('newBill')} onPress={() => nav.navigate('Tabs', { screen: 'Bill' })} />
-        <Btn title={t('sendBriefing')} kind="green" onPress={sendBriefing} />
-      </View>
-      <Small style={{ marginTop: 14, textAlign: 'center' }}>Data is saved on this phone and works without internet.</Small>
+      <Btn title={t('sendBriefing')} kind="ghost" style={styles.briefing} onPress={sendBriefing} />
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  overview: {
+    backgroundColor: C.brandDark,
+    borderRadius: 16,
+    padding: 22,
+    marginBottom: 16,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 16,
+  },
+  shop: { flexGrow: 1, flexShrink: 1, flexBasis: 230, gap: 4 },
+  shopName: { fontSize: type.display, fontWeight: '700', color: C.onBrand },
+  briefing: { alignSelf: 'flex-start', marginTop: 6 },
+});

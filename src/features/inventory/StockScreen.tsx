@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { useStore, useT } from '../../data/store';
 import { TabParamList, useNav } from '../../application/navigation/routes';
-import { Btn, C, Empty, Meter, Pill, Pills, Screen, Small, st } from '../../shared/ui/components';
+import { Input, Btn, C, Empty, Meter, Pill, Pills, Screen, Small, st } from '../../shared/ui/components';
 import { fmtDate, inrShort } from '../../shared/format';
 import { StockInsight, isExpiringSoon, stockInsights, stockValue } from '../../domain/analytics';
 import { weekday } from '../../shared/i18n';
@@ -42,11 +42,11 @@ export default function StockScreen({ route }: BottomTabScreenProps<TabParamList
         <Btn small kind="ghost" title={t('orderList')} onPress={() => nav.navigate('OrderList')} />
         <Btn small kind="ghost" title={t('purchase')} onPress={() => nav.navigate('PurchaseForm')} />
       </View>
-      <TextInput value={q} onChangeText={setQ} placeholder={t('searchItem')} placeholderTextColor="#a8999b" style={[st.input, { marginBottom: 10 }]} />
+      <Input value={q} onChangeText={setQ} placeholder={t('searchItem')} style={{ marginBottom: 12 }} />
       <Pills>
-        <Pill label={t('all')} on={filter === 'all'} color={C.red} onPress={() => setFilter('all')} />
-        <Pill label={`${t('low')} (${lowCount})`} on={filter === 'low'} color={C.red} onPress={() => setFilter('low')} />
-        <Pill label={`${t('expiring')} (${expCount})`} on={filter === 'expiring'} color={C.red} onPress={() => setFilter('expiring')} />
+        <Pill label={t('all')} on={filter === 'all'} onPress={() => setFilter('all')} />
+        <Pill label={`${t('low')} (${lowCount})`} on={filter === 'low'} onPress={() => setFilter('low')} />
+        <Pill label={`${t('expiring')} (${expCount})`} on={filter === 'expiring'} onPress={() => setFilter('expiring')} />
       </Pills>
       {list.length === 0 ? <Empty text="—" /> : list.map((i) => <StockRow key={i.product.id} i={i} onPress={() => nav.navigate('ProductForm', { id: i.product.id })} />)}
     </Screen>
@@ -57,7 +57,7 @@ function StockRow({ i, onPress }: { i: StockInsight; onPress: () => void }) {
   const t = useT();
   const { state } = useStore();
   const lang = state.settings.lang;
-  const color = i.status === 'low' ? C.red : i.status === 'watch' ? C.amber : C.leaf;
+  const color = i.status === 'low' ? C.danger : i.status === 'watch' ? C.warning : C.success;
   const pct = isFinite(i.daysLeft) ? (i.daysLeft / 21) * 100 : 100;
   let msg: string;
   if (i.status === 'low') msg = t('orderNow', { n: i.suggestQty });
@@ -66,7 +66,7 @@ function StockRow({ i, onPress }: { i: StockInsight; onPress: () => void }) {
   const exp = i.product.expiry && i.product.stock > 0 && i.expiresIn !== undefined && i.expiresIn <= 7;
 
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [{ paddingVertical: 10, borderBottomWidth: 1, borderStyle: 'dashed', borderColor: C.line }, pressed && { backgroundColor: C.soft }]}>
+    <Pressable onPress={onPress} style={({ pressed }) => [{ paddingVertical: 10, borderBottomWidth: 1, borderStyle: 'dashed', borderColor: C.border }, pressed && { backgroundColor: C.surfaceMuted }]}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
         <Text style={{ fontSize: 15, flex: 1 }}>{i.product.name}</Text>
         <Text style={{ fontSize: 15, fontWeight: '600' }}>{t('left', { n: Math.max(0, i.product.stock) })}</Text>
@@ -75,7 +75,7 @@ function StockRow({ i, onPress }: { i: StockInsight; onPress: () => void }) {
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 3 }}>
         <Text style={{ fontSize: 13, color }}>{msg}</Text>
         {exp ? (
-          <Text style={{ fontSize: 13, color: C.amber, fontWeight: '600' }}>
+          <Text style={{ fontSize: 13, color: C.warning, fontWeight: '600' }}>
             {t(i.expiresIn! < 0 ? 'expired' : 'expiresOn', { date: fmtDate(i.product.expiry!) })}
           </Text>
         ) : null}

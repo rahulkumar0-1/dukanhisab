@@ -1,4 +1,4 @@
-import { AppState, Bill, BillItem, Customer, Expense, KhataEntry, PaymentMode, Product, Purchase, Supplier, SupplierPayment } from '../domain/types';
+import { AppState, Bill, BillItem, Customer, Expense, KhataEntry, Lang, PaymentMode, Product, Purchase, Supplier, SupplierPayment } from '../domain/types';
 import { DAY, startOfDay, toYMD } from '../shared/format';
 
 /**
@@ -167,18 +167,27 @@ export function makeSampleState(): AppState {
   };
 }
 
-/** Keeps the item catalogue (with stock set to zero) and suppliers, clears everything else. */
-export function makeFreshState(from: AppState): AppState {
+export function makeEmptyShop(shopName: string, lang: Lang): AppState {
   return {
     version: 1,
-    settings: { ...from.settings, nextBillNo: 1 },
-    products: from.products.map((p) => ({ ...p, stock: 0, expiry: undefined })),
+    settings: { shopName, lang, ownerPhone: '', gstin: '', nextBillNo: 1 },
+    products: [],
     bills: [],
     customers: [],
     khata: [],
-    suppliers: from.suppliers,
+    suppliers: [],
     purchases: [],
     supplierPayments: [],
     expenses: [],
+  };
+}
+
+/** Keeps the item catalogue (with stock set to zero) and suppliers, clears everything else. */
+export function makeFreshState(from: AppState): AppState {
+  return {
+    ...makeEmptyShop(from.settings.shopName, from.settings.lang),
+    settings: { ...from.settings, nextBillNo: 1 },
+    products: from.products.map((p) => ({ ...p, stock: 0, expiry: undefined })),
+    suppliers: from.suppliers,
   };
 }

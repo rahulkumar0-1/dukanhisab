@@ -16,6 +16,15 @@ npm run typecheck
 
 On first launch the app loads a sample shop (Sharma General Store) with two weeks of bills, so every screen has data. **Settings → Start fresh** keeps the item list and clears the rest.
 
+Sign in with the local demo account `demo@munim.app` and password `munim123`.
+The session survives an app restart. **Settings → Account → Sign out** ends the
+session and keeps the shop data on the device. This is mock authentication for
+the demo.
+
+Open **Settings → Manage shops** to add or switch shops. New shops start with
+empty records and their own bill numbering. Munim remembers the active shop
+across restarts and imports an existing single-shop installation as the first shop.
+
 ## What's in it (mapped to the pitch)
 
 | Pitch area | In the app |
@@ -42,6 +51,7 @@ src/
       routes.ts              Route parameters and typed navigation
       linking.ts             Browser URLs and native deep-link configuration
   features/
+    auth/                    Sign-in screen and session provider
     billing/                 Sales and checkout
     home/                    Daily briefing
     inventory/               Stock and product editing
@@ -49,8 +59,17 @@ src/
     reports/                 Profit and cash flow
     scanning/                Barcode scanner and scan results
     settings/                Shop preferences and data export
+    shops/                   Shop creation, switching, and active shop
     suppliers/               Suppliers, purchase invoices, and orders
-  data/                      App state, persistence, and sample data
+  data/
+    store.tsx                React provider and store hooks
+    reducer.ts               Dispatches actions to business-area slices
+    slices/                  Billing, inventory, khata, suppliers, expenses, settings
+    api/mockShopApi.ts        Shop directory, selection, and snapshot operations
+    api/mockAuthApi.ts        Demo credentials and local session operations
+    database/localDatabase.ts AsyncStorage-backed mock local database
+    database/shopDirectory.ts Account-scoped shop IDs and active shop
+    seed.ts                  Sample shop and reset data
   domain/                    Business types and calculations
   integrations/              WhatsApp messages and app handoff
   shared/
@@ -68,10 +87,14 @@ The web app supports direct routes such as `/billing`, `/stock?filter=low`,
 and `/settings`. Configure static web hosts to serve `index.html` for app routes
 so direct visits and refreshes work. Native builds register the `munim://` scheme.
 
-The store applies business updates through the reducer and serializes saves
-through AsyncStorage. The app loads the saved shop before showing screens.
-Failed reads preserve the stored data, and failed writes can be retried from
-the in-app message.
+The store applies each action through one slice. Operations such as an udhar
+sale update the bill, stock, and ledger in a single state transition. The store
+loads and saves shop snapshots through the mock shop API. The local database
+uses one AsyncStorage key per account and shop and serializes writes. The
+account directory records the active shop. The first sign-in copies legacy
+`munim.state.v1` data into the first shop if present, otherwise it creates the
+sample shop. Failed reads preserve the stored data, and failed writes can be
+retried from the in-app message.
 
 ## Not built yet (later roadmap phases)
 

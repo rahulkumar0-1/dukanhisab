@@ -1,9 +1,11 @@
 import React from 'react';
+import { Platform, useWindowDimensions } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { RootStackParamList, TabParamList, useNav } from './routes';
 import { Ionicons } from '@expo/vector-icons';
 import { C, HeaderBtn } from '../../shared/ui/components';
+import { layout } from '../../shared/ui/theme';
 import { useT } from '../../data/store';
 import HomeScreen from '../../features/home/HomeScreen';
 import BillScreen from '../../features/billing/BillScreen';
@@ -26,9 +28,10 @@ const Tab = createBottomTabNavigator<TabParamList>();
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 const header = {
-  headerStyle: { backgroundColor: C.red },
-  headerTintColor: '#fff',
-  headerTitleStyle: { fontWeight: '800' as const },
+  headerStyle: { backgroundColor: C.surface },
+  headerTintColor: C.text,
+  headerTitleStyle: { fontWeight: '700' as const },
+  headerShadowVisible: false,
 };
 
 const ICONS: Record<keyof TabParamList, keyof typeof Ionicons.glyphMap> = {
@@ -42,13 +45,24 @@ const ICONS: Record<keyof TabParamList, keyof typeof Ionicons.glyphMap> = {
 function Tabs() {
   const t = useT();
   const nav = useNav();
+  const { width } = useWindowDimensions();
+  const sidebar = Platform.OS === 'web' && width >= layout.desktopBreakpoint;
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
         ...header,
-        tabBarActiveTintColor: C.red,
-        tabBarInactiveTintColor: C.mut,
-        tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
+        tabBarPosition: sidebar ? 'left' : 'bottom',
+        tabBarLabelPosition: sidebar ? 'beside-icon' : 'below-icon',
+        tabBarActiveTintColor: sidebar ? C.onBrand : C.primary,
+        tabBarInactiveTintColor: sidebar ? C.onBrandMuted : C.textMuted,
+        tabBarActiveBackgroundColor: sidebar ? C.brandSelected : C.primarySubtle,
+        tabBarStyle: sidebar
+          ? { width: 208, backgroundColor: C.brandDark, borderRightWidth: 0, paddingHorizontal: 12, paddingTop: 24 }
+          : { backgroundColor: C.surface, borderTopColor: C.border },
+        tabBarItemStyle: sidebar
+          ? { minHeight: 48, marginBottom: 6, borderRadius: 8 }
+          : { marginHorizontal: 3, marginVertical: 4, borderRadius: 8 },
+        tabBarLabelStyle: { fontSize: sidebar ? 14 : 12, fontWeight: '600' },
         tabBarIcon: ({ color, size }) => <Ionicons name={ICONS[route.name]} color={color} size={size} />,
       })}
     >

@@ -1,16 +1,16 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { AppState } from '../domain/types';
+import type { AppState } from '../../domain/types';
 
-const KEY = 'munim.state.v1';
+export const LEGACY_SHOP_KEY = 'munim.state.v1';
 const collections = [
   'products', 'bills', 'customers', 'khata', 'suppliers', 'purchases', 'supplierPayments', 'expenses',
 ] as const;
 
 let pendingWrite: Promise<void> = Promise.resolve();
 
-export async function loadState(): Promise<AppState | null> {
+export async function readShop(key: string): Promise<AppState | null> {
   await pendingWrite;
-  const raw = await AsyncStorage.getItem(KEY);
+  const raw = await AsyncStorage.getItem(key);
   if (raw === null) return null;
 
   const saved = JSON.parse(raw) as Partial<AppState> | null;
@@ -29,8 +29,8 @@ export async function loadState(): Promise<AppState | null> {
   return saved as AppState;
 }
 
-export function saveState(state: AppState): Promise<void> {
-  const write = pendingWrite.then(() => AsyncStorage.setItem(KEY, JSON.stringify(state)));
+export function writeShop(key: string, state: AppState): Promise<void> {
+  const write = pendingWrite.then(() => AsyncStorage.setItem(key, JSON.stringify(state)));
   // Keep later saves working even if an earlier write fails.
   pendingWrite = write.catch(() => {});
   return write;

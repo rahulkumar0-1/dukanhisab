@@ -15,7 +15,7 @@ export default function SuppliersScreen() {
 
   return (
     <Screen>
-      <Small style={{ fontSize: 17, marginBottom: 12 }} color={C.ink}>
+      <Small style={{ fontSize: 17, marginBottom: 12 }} color={C.text}>
         {t('payable')}: {inr(total)}
       </Small>
       <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>
@@ -30,7 +30,7 @@ export default function SuppliersScreen() {
           left={d.supplier.name}
           sub={d.due > 0 && d.nextDueDate ? t('nextDue', { date: fmtDate(d.nextDueDate) }) : t('nothingDue')}
           right={d.due > 0 ? inr(d.due) : '—'}
-          rightColor={d.overdue ? C.red : undefined}
+          rightColor={d.overdue ? C.danger : undefined}
           onPress={() => nav.navigate('SupplierDetail', { id: d.supplier.id })}
         />
       ))}

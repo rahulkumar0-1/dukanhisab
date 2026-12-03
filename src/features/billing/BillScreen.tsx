@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { Alert, Pressable, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useStore, useT } from '../../data/store';
 import { useNav } from '../../application/navigation/routes';
 import { Bill, BillItem, PaymentMode, Product } from '../../domain/types';
-import { Btn, C, Card, Empty, Field, Pill, Pills, Screen, Small, st } from '../../shared/ui/components';
+import { Input, Btn, C, Card, Empty, Field, Pill, Pills, Screen, Small, Title, st } from '../../shared/ui/components';
+import { layout } from '../../shared/ui/theme';
 import { inr, num, uid } from '../../shared/format';
 import { velocities } from '../../domain/analytics';
 import { onNextScan } from '../scanning/scanBus';
@@ -13,6 +14,8 @@ const MODES: PaymentMode[] = ['cash', 'upi', 'card', 'udhar'];
 
 export default function BillScreen() {
   const { state, dispatch } = useStore();
+  const { width, fontScale } = useWindowDimensions();
+  const wideCheckout = width / fontScale >= layout.desktopBreakpoint;
   const t = useT();
   const nav = useNav();
   const [q, setQ] = useState('');
@@ -102,14 +105,14 @@ export default function BillScreen() {
         cart.length > 0 ? (
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <Btn title={t('clearBill')} kind="ghost" onPress={reset} />
-            <Btn title={`${t('saveBill')} · ${inr(total)}`} kind="green" onPress={save} style={{ flex: 1 }} />
+            <Btn title={`${t('saveBill')} · ${inr(total)}`} onPress={save} style={{ flex: 1 }} />
           </View>
         ) : undefined
       }
     >
       <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>
-        <TextInput value={q} onChangeText={setQ} placeholder={t('searchItem')} placeholderTextColor="#a8999b" style={[st.input, { flex: 1 }]} returnKeyType="search" />
-        <Btn title={t('scan')} onPress={scan} />
+        <Input value={q} onChangeText={setQ} placeholder={t('searchItem')} style={{ flex: 1 }} returnKeyType="search" />
+        <Btn title={t('scan')} kind="ghost" onPress={scan} />
       </View>
 
       {q ? (
@@ -137,64 +140,77 @@ export default function BillScreen() {
       )}
 
       {cart.length === 0 ? (
-        <Empty text={t('cartEmpty')} />
+        <Card><Empty text={t('cartEmpty')} /></Card>
       ) : (
-        <>
-          {cart.map((i) => (
-            <View key={i.productId} style={[st.row, { gap: 8 }]}>
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: 15 }}>{i.name}</Text>
-                <Small>{inr(i.price)} each</Small>
+        <View style={wideCheckout && styles.checkoutColumns}>
+          <Card style={wideCheckout && styles.itemsCard}>
+            <Title>{t('billItems')}</Title>
+            {cart.map((i) => (
+              <View key={i.productId} style={[st.row, { gap: 8 }]}>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 15 }}>{i.name}</Text>
+                  <Small>{inr(i.price)} each</Small>
+                </View>
+                <QtyBtn label="−" onPress={() => change(i.productId, -1)} />
+                <Text style={{ minWidth: 24, textAlign: 'center', fontSize: 16, fontWeight: '700' }}>{i.qty}</Text>
+                <QtyBtn label="+" onPress={() => change(i.productId, 1)} />
+                <Text style={{ minWidth: 64, textAlign: 'right', fontSize: 15, fontWeight: '600' }}>{inr(i.qty * i.price)}</Text>
               </View>
-              <QtyBtn label="−" onPress={() => change(i.productId, -1)} />
-              <Text style={{ minWidth: 24, textAlign: 'center', fontSize: 16, fontWeight: '700' }}>{i.qty}</Text>
-              <QtyBtn label="+" onPress={() => change(i.productId, 1)} />
-              <Text style={{ minWidth: 64, textAlign: 'right', fontSize: 15, fontWeight: '600' }}>{inr(i.qty * i.price)}</Text>
-            </View>
-          ))}
-
-          <View style={{ marginTop: 12 }}>
-            <Field label={t('discount')} value={discount} onChangeText={setDiscount} keyboardType="numeric" placeholder="0" />
-          </View>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 2 }}>
-            <Text style={{ fontSize: 22, fontWeight: '800' }}>{t('total')}</Text>
-            <Text style={{ fontSize: 22, fontWeight: '800' }}>{inr(total)}</Text>
-          </View>
-          <Small style={{ marginBottom: 12 }}>{t('gstIncl', { gst: inr(gst), n: cart.length })}</Small>
-
-          <Pills>
-            {MODES.map((m) => (
-              <Pill key={m} label={t(m)} on={mode === m} color={m === 'udhar' ? C.red : C.leaf} onPress={() => setMode(m)} />
             ))}
-          </Pills>
-
-          <Small style={{ marginBottom: 6 }} color={mode === 'udhar' ? C.red : C.mut}>
-            {mode === 'udhar' ? t('pickCustomer') : t('customerForBill')}
-          </Small>
-          <Pills>
-            {state.customers.map((c) => (
-              <Pill key={c.id} label={c.name} on={!adding && customerId === c.id} onPress={() => { setAdding(false); setCustomerId(customerId === c.id ? undefined : c.id); }} />
-            ))}
-            <Pill label={'+ ' + t('newCustomer')} on={adding} onPress={() => { setAdding(!adding); setCustomerId(undefined); }} />
-          </Pills>
-          {adding && (
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              <View style={{ flex: 1 }}>
-                <Field label={t('name')} value={newName} onChangeText={setNewName} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Field label={t('phone')} value={newPhone} onChangeText={setNewPhone} keyboardType="phone-pad" />
-              </View>
+          </Card>
+          <Card style={wideCheckout && styles.paymentCard}>
+            <Title>{t('payment')}</Title>
+            <View style={{ marginTop: 12 }}>
+              <Field label={t('discount')} value={discount} onChangeText={setDiscount} keyboardType="numeric" placeholder="0" />
             </View>
-          )}
-        </>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 2 }}>
+              <Text style={{ fontSize: 22, fontWeight: '800' }}>{t('total')}</Text>
+              <Text style={styles.totalAmount}>{inr(total)}</Text>
+            </View>
+            <Small style={{ marginBottom: 12 }}>{t('gstIncl', { gst: inr(gst), n: cart.length })}</Small>
+
+            <Pills>
+              {MODES.map((m) => (
+                <Pill key={m} label={t(m)} on={mode === m} onPress={() => setMode(m)} />
+              ))}
+            </Pills>
+
+            <Small style={{ marginBottom: 6 }} color={mode === 'udhar' ? C.warning : C.textMuted}>
+              {mode === 'udhar' ? t('pickCustomer') : t('customerForBill')}
+            </Small>
+            <Pills>
+              {state.customers.map((c) => (
+                <Pill key={c.id} label={c.name} on={!adding && customerId === c.id} onPress={() => { setAdding(false); setCustomerId(customerId === c.id ? undefined : c.id); }} />
+              ))}
+              <Pill label={'+ ' + t('newCustomer')} on={adding} onPress={() => { setAdding(!adding); setCustomerId(undefined); }} />
+            </Pills>
+            {adding && (
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <View style={{ flex: 1 }}>
+                  <Field label={t('name')} value={newName} onChangeText={setNewName} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Field label={t('phone')} value={newPhone} onChangeText={setNewPhone} keyboardType="phone-pad" />
+                </View>
+              </View>
+            )}
+          </Card>
+        </View>
       )}
     </Screen>
   );
 }
 
 const QtyBtn = ({ label, onPress }: { label: string; onPress: () => void }) => (
-  <Pressable onPress={onPress} hitSlop={6} style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' }}>
-    <Text style={{ fontSize: 20, fontWeight: '700', color: C.ink }}>{label}</Text>
+  <Pressable accessibilityRole="button" onPress={onPress} hitSlop={4} style={{ width: 40, height: 40, borderRadius: 8, backgroundColor: C.surfaceMuted, alignItems: 'center', justifyContent: 'center' }}>
+    <Text style={{ fontSize: 20, fontWeight: '700', color: C.text }}>{label}</Text>
   </Pressable>
 );
+
+
+const styles = StyleSheet.create({
+  checkoutColumns: { flexDirection: 'row', alignItems: 'flex-start', gap: 16 },
+  itemsCard: { flex: 3, minWidth: 0 },
+  paymentCard: { flex: 2, minWidth: 0 },
+  totalAmount: { color: C.primary, fontSize: 23, fontWeight: '700', fontVariant: ['tabular-nums'] },
+});
