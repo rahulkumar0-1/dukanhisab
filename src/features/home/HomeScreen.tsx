@@ -8,7 +8,7 @@ import { DAY, daysAgo, fmtDate, inr, inrShort, startOfDay, daysUntil } from '../
 import { cheaperSupplierHints, customerBalances, isExpiringSoon, profitFor, stockInsights, supplierDues } from '../../domain/analytics';
 import { briefingMessage, openWhatsApp } from '../../integrations/whatsapp';
 
-/** The daily briefing: Munim tells the owner what needs attention instead of waiting for a report. */
+/** Summarizes the shop's sales and items that need attention. */
 export default function HomeScreen() {
   const { state } = useStore();
   const t = useT();

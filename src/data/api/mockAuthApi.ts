@@ -1,11 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export const demoAccount = {
-  email: 'demo@munim.app',
-  password: 'munim123',
+  email: 'demo@dukanhisab.app',
+  password: 'dukan123',
 } as const;
 
-const SESSION_KEY = 'munim.session.v1';
+const SESSION_KEY = 'dukan-hisab.session.v1';
 const SESSION_VALUE = 'demo';
 
 export interface Session {

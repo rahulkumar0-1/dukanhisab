@@ -18,7 +18,7 @@ export default function ScannerScreen({ navigation }: NativeStackScreenProps<Roo
   if (!perm.granted)
     return (
       <View style={{ flex: 1, justifyContent: 'center', padding: 24, gap: 12, backgroundColor: C.background }}>
-        <Text style={{ fontSize: 17, textAlign: 'center' }}>Munim needs the camera to scan barcodes.</Text>
+        <Text style={{ fontSize: 17, textAlign: 'center' }}>Dukan Hisab needs the camera to scan barcodes.</Text>
         <Btn title="Allow camera" onPress={request} />
         <Btn title="Back" kind="ghost" onPress={() => navigation.goBack()} />
       </View>

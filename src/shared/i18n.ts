@@ -2,6 +2,7 @@ import { Lang } from '../domain/types';
 
 /** Shop words, not accounting words. Hindi falls back to English for any missing key. */
 const en = {
+  shopTagline: 'Stock, billing, and profit for small shops',
   billItems: 'Bill items', payment: 'Payment', shopDetails: 'Shop details', shopData: 'Shop data',
   manageShops: 'Manage shops', addShop: 'Add shop', activeShop: 'Active',
   shopsLoadFailed: 'Could not open your shops.',
@@ -78,6 +79,7 @@ const en = {
 export type TKey = keyof typeof en;
 
 const hi: Partial<Record<TKey, string>> = {
+  shopTagline: 'छोटी दुकानों के लिए स्टॉक, बिलिंग और मुनाफ़े का हिसाब',
   billItems: 'बिल का सामान', payment: 'भुगतान', shopDetails: 'दुकान की जानकारी', shopData: 'दुकान का डेटा',
   manageShops: 'दुकानें प्रबंधित करें', addShop: 'दुकान जोड़ें', activeShop: 'चालू',
   shopsLoadFailed: 'आपकी दुकानें नहीं खुल सकीं।',

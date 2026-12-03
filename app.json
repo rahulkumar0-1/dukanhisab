@@ -1,15 +1,15 @@
 {
   "expo": {
-    "name": "Munim",
-    "slug": "munim",
-    "scheme": "munim",
+    "name": "Dukan Hisab",
+    "slug": "dukan-hisab",
+    "scheme": "dukan-hisab",
     "version": "0.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "android": { "package": "in.munim.app", "permissions": ["CAMERA"] },
-    "ios": { "bundleIdentifier": "in.munim.app", "supportsTablet": true },
+    "android": { "package": "in.dukanhisab.app", "permissions": ["CAMERA"] },
+    "ios": { "bundleIdentifier": "in.dukanhisab.app", "supportsTablet": true },
     "plugins": [
-      ["expo-camera", { "cameraPermission": "Munim uses the camera to scan product barcodes while billing." }]
+      ["expo-camera", { "cameraPermission": "Dukan Hisab uses the camera to scan product barcodes while billing." }]
     ]
   }
 }

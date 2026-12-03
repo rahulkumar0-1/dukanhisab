@@ -36,7 +36,10 @@ export default function SignInScreen() {
               <View style={styles.mark}>
                 <Ionicons name="storefront-outline" size={24} color={C.onBrand} accessible={false} />
               </View>
-              <Text accessibilityRole="header" style={styles.wordmark}>Munim</Text>
+              <View style={styles.brandText}>
+                <Text accessibilityRole="header" style={styles.wordmark}>Dukan Hisab</Text>
+                <Small>{t('shopTagline')}</Small>
+              </View>
             </View>
             <Card style={styles.form}>
               <Title>{t('signIn')}</Title>
@@ -76,6 +79,7 @@ export default function SignInScreen() {
 const styles = StyleSheet.create({
   content: { width: '100%', maxWidth: 440, alignSelf: 'center' },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 18 },
+  brandText: { flex: 1 },
   mark: { width: 46, height: 46, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: C.brandDark },
   wordmark: { color: C.text, fontSize: type.display, fontWeight: '700' },
   form: { padding: 20 },

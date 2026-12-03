@@ -1,7 +1,7 @@
 import type { AppState, Lang } from '../../domain/types';
 import { uid } from '../../shared/format';
-import { LEGACY_SHOP_KEY, readShop, writeShop } from '../database/localDatabase';
-import { readDirectory, shopStorageKey, writeDirectory, type ShopDirectory } from '../database/shopDirectory';
+import { readShop, writeShop } from '../database/localDatabase';
+import { migratePreviousDirectory, previousSingleShopKey, readDirectory, shopStorageKey, writeDirectory, type ShopDirectory } from '../database/shopDirectory';
 import { makeEmptyShop, makeSampleState } from '../seed';
 import { demoAccount } from './mockAuthApi';
 
@@ -36,10 +36,16 @@ export const mockShopApi = {
       const existing = await readDirectory(email);
       if (existing) return existing;
 
+      const isDemo = email === demoAccount.email;
+      if (isDemo) {
+        const migrated = await migratePreviousDirectory(email);
+        if (migrated) return migrated;
+      }
+
       const shopId = 'first-shop';
       const key = shopStorageKey(email, shopId);
       const initial = await readShop(key) ??
-        (email === demoAccount.email ? await readShop(LEGACY_SHOP_KEY) : null) ??
+        (isDemo ? await readShop(previousSingleShopKey) : null) ??
         makeSampleState();
       await writeShop(key, initial);
       const directory = { shopIds: [shopId], activeShopId: shopId };

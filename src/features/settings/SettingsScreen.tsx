@@ -68,7 +68,7 @@ export default function SettingsScreen() {
 
       <Card style={{ gap: 8 }}>
         <Title>{t('shopData')}</Title>
-        <Btn kind="ghost" title={t('exportData')} onPress={() => Share.share({ title: 'Munim data', message: JSON.stringify(state) })} />
+        <Btn kind="ghost" title={t('exportData')} onPress={() => Share.share({ title: 'Dukan Hisab data', message: JSON.stringify(state) })} />
         <Btn kind="ghost" title={t('startFresh')} onPress={() => confirm(() => dispatch({ type: 'replace', state: makeFreshState(state) }))} />
         <Btn kind="danger" title={t('loadSample')} onPress={() => confirm(() => {
           const sample = makeSampleState();

@@ -2,7 +2,7 @@ import type { LinkingOptions } from '@react-navigation/native';
 import type { RootStackParamList } from './routes';
 
 export const linking: LinkingOptions<RootStackParamList> = {
-  prefixes: ['munim://'],
+  prefixes: ['dukan-hisab://'],
   config: {
     initialRouteName: 'Tabs',
     screens: {

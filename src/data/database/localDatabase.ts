@@ -1,7 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { AppState } from '../../domain/types';
 
-export const LEGACY_SHOP_KEY = 'munim.state.v1';
 const collections = [
   'products', 'bills', 'customers', 'khata', 'suppliers', 'purchases', 'supplierPayments', 'expenses',
 ] as const;
