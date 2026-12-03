@@ -1,13 +1,13 @@
-# Munim: a digital business assistant for Indian shops
+# Dukan Hisab
 
-A React Native (Expo + TypeScript) app for a kirana owner. It covers billing, stock, the udhar khata, suppliers and profit in one place. Everything is stored on the phone, so it works without internet.
+Dukan Hisab helps small merchants manage stock, create bills, and track profit. The React Native app also covers customer credit (udhar khata) and supplier payments. Shop data stays on the device for offline use.
 
 ## Run it
 
 You need Node.js 20 or newer (`brew install node`) and the **Expo Go** app on an Android or iOS phone.
 
 ```bash
-cd munim
+cd dukan-hisab
 npm install
 npx expo install --fix   # aligns native package versions with your Expo SDK
 npx expo start           # scan the QR code with Expo Go
@@ -16,13 +16,13 @@ npm run typecheck
 
 On first launch the app loads a sample shop (Sharma General Store) with two weeks of bills, so every screen has data. **Settings → Start fresh** keeps the item list and clears the rest.
 
-Sign in with the local demo account `demo@munim.app` and password `munim123`.
+Sign in with the local demo account `demo@dukanhisab.app` and password `dukan123`.
 The session survives an app restart. **Settings → Account → Sign out** ends the
 session and keeps the shop data on the device. This is mock authentication for
 the demo.
 
 Open **Settings → Manage shops** to add or switch shops. New shops start with
-empty records and their own bill numbering. Munim remembers the active shop
+empty records and their own bill numbering. Dukan Hisab remembers the active shop
 across restarts and imports an existing single-shop installation as the first shop.
 
 ## What's in it (mapped to the pitch)
@@ -85,15 +85,15 @@ Keep business calculations in `src/domain` independent of React and persistence.
 
 The web app supports direct routes such as `/billing`, `/stock?filter=low`,
 and `/settings`. Configure static web hosts to serve `index.html` for app routes
-so direct visits and refreshes work. Native builds register the `munim://` scheme.
+so direct visits and refreshes work. Native builds register the `dukan-hisab://`
+scheme.
 
 The store applies each action through one slice. Operations such as an udhar
 sale update the bill, stock, and ledger in a single state transition. The store
 loads and saves shop snapshots through the mock shop API. The local database
 uses one AsyncStorage key per account and shop and serializes writes. The
-account directory records the active shop. The first sign-in copies legacy
-`munim.state.v1` data into the first shop if present, otherwise it creates the
-sample shop. Failed reads preserve the stored data, and failed writes can be
+account directory records the active shop. The first sign-in migrates older shop data accessible to the
+installation or creates a sample shop. Failed reads preserve the stored data, and failed writes can be
 retried from the in-app message.
 
 ## Not built yet (later roadmap phases)
