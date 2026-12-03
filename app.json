@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "Munim",
+    "slug": "munim",
+    "scheme": "munim",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "android": { "package": "in.munim.app", "permissions": ["CAMERA"] },
+    "ios": { "bundleIdentifier": "in.munim.app", "supportsTablet": true },
+    "plugins": [
+      ["expo-camera", { "cameraPermission": "Munim uses the camera to scan product barcodes while billing." }]
+    ]
+  }
+}
